@@ -1,0 +1,192 @@
+-- CreateTable
+CREATE TABLE `NguoiDung` (
+    `maND` INTEGER NOT NULL AUTO_INCREMENT,
+    `tenDangNhap` VARCHAR(191) NOT NULL,
+    `matKhau` VARCHAR(191) NOT NULL,
+    `hoTen` VARCHAR(191) NOT NULL,
+    `soDienThoai` VARCHAR(191) NULL,
+    `email` VARCHAR(191) NULL,
+    `vaiTro` VARCHAR(191) NOT NULL,
+    `trangThai` BOOLEAN NOT NULL DEFAULT true,
+
+    UNIQUE INDEX `NguoiDung_tenDangNhap_key`(`tenDangNhap`),
+    PRIMARY KEY (`maND`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
+CREATE TABLE `NhanVien` (
+    `maNV` INTEGER NOT NULL AUTO_INCREMENT,
+    `maND` INTEGER NOT NULL,
+    `chucVu` VARCHAR(191) NOT NULL,
+    `ngayVaoLam` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+
+    UNIQUE INDEX `NhanVien_maND_key`(`maND`),
+    PRIMARY KEY (`maNV`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
+CREATE TABLE `LopHoc` (
+    `maLH` INTEGER NOT NULL AUTO_INCREMENT,
+    `tenLop` VARCHAR(191) NOT NULL,
+    `nienKhoa` VARCHAR(191) NOT NULL,
+    `phongHoc` VARCHAR(191) NULL,
+
+    PRIMARY KEY (`maLH`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
+CREATE TABLE `PhanCong` (
+    `maPC` INTEGER NOT NULL AUTO_INCREMENT,
+    `maNV` INTEGER NOT NULL,
+    `maLH` INTEGER NOT NULL,
+    `vaiTroLop` VARCHAR(191) NOT NULL,
+
+    PRIMARY KEY (`maPC`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
+CREATE TABLE `PhuHuynh` (
+    `maPH` INTEGER NOT NULL AUTO_INCREMENT,
+    `maND` INTEGER NOT NULL,
+    `diaChi` VARCHAR(191) NULL,
+    `ngheNghiep` VARCHAR(191) NULL,
+
+    UNIQUE INDEX `PhuHuynh_maND_key`(`maND`),
+    PRIMARY KEY (`maPH`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
+CREATE TABLE `HocSinh` (
+    `maHS` INTEGER NOT NULL AUTO_INCREMENT,
+    `hoTen` VARCHAR(191) NOT NULL,
+    `ngaySinh` DATETIME(3) NOT NULL,
+    `gioiTinh` VARCHAR(191) NOT NULL,
+    `maLH` INTEGER NOT NULL,
+    `maPH` INTEGER NOT NULL,
+
+    PRIMARY KEY (`maHS`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
+CREATE TABLE `KetQuaHocTap` (
+    `maKQ` INTEGER NOT NULL AUTO_INCREMENT,
+    `maHS` INTEGER NOT NULL,
+    `hocKy` INTEGER NOT NULL,
+    `namHoc` VARCHAR(191) NOT NULL,
+    `nhanXet` TEXT NULL,
+    `nangKhieu` VARCHAR(191) NULL,
+
+    PRIMARY KEY (`maKQ`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
+CREATE TABLE `DiemDanh` (
+    `maDD` INTEGER NOT NULL AUTO_INCREMENT,
+    `maHS` INTEGER NOT NULL,
+    `ngayDD` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `trangThai` VARCHAR(191) NOT NULL,
+    `lyDo` VARCHAR(191) NULL,
+
+    PRIMARY KEY (`maDD`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
+CREATE TABLE `SucKhoe` (
+    `maSK` INTEGER NOT NULL AUTO_INCREMENT,
+    `maHS` INTEGER NOT NULL,
+    `ngayKham` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `chieuCao` DOUBLE NOT NULL,
+    `canNang` DOUBLE NOT NULL,
+    `tinhTrang` VARCHAR(191) NULL,
+    `ghiChuDinhDuong` VARCHAR(191) NULL,
+
+    PRIMARY KEY (`maSK`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
+CREATE TABLE `Camera` (
+    `maCam` INTEGER NOT NULL AUTO_INCREMENT,
+    `tenCam` VARCHAR(191) NOT NULL,
+    `maLH` INTEGER NOT NULL,
+    `duongDan` VARCHAR(191) NOT NULL,
+
+    PRIMARY KEY (`maCam`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
+CREATE TABLE `ThuChi` (
+    `maTC` INTEGER NOT NULL AUTO_INCREMENT,
+    `loaiGD` VARCHAR(191) NOT NULL,
+    `tenGD` VARCHAR(191) NOT NULL,
+    `soTien` DECIMAL(18, 2) NOT NULL,
+    `ngayGD` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `maHS` INTEGER NULL,
+    `maNV` INTEGER NOT NULL,
+
+    PRIMARY KEY (`maTC`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
+CREATE TABLE `ThongBao` (
+    `maTB` INTEGER NOT NULL AUTO_INCREMENT,
+    `tieuDe` VARCHAR(191) NOT NULL,
+    `noiDung` TEXT NOT NULL,
+    `ngayDang` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `maND_Gui` INTEGER NOT NULL,
+
+    PRIMARY KEY (`maTB`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
+CREATE TABLE `ThongBao_NguoiNhan` (
+    `maTB` INTEGER NOT NULL,
+    `maND_Nhan` INTEGER NOT NULL,
+    `daXem` BOOLEAN NOT NULL DEFAULT false,
+
+    PRIMARY KEY (`maTB`, `maND_Nhan`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- AddForeignKey
+ALTER TABLE `NhanVien` ADD CONSTRAINT `NhanVien_maND_fkey` FOREIGN KEY (`maND`) REFERENCES `NguoiDung`(`maND`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `PhanCong` ADD CONSTRAINT `PhanCong_maNV_fkey` FOREIGN KEY (`maNV`) REFERENCES `NhanVien`(`maNV`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `PhanCong` ADD CONSTRAINT `PhanCong_maLH_fkey` FOREIGN KEY (`maLH`) REFERENCES `LopHoc`(`maLH`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `PhuHuynh` ADD CONSTRAINT `PhuHuynh_maND_fkey` FOREIGN KEY (`maND`) REFERENCES `NguoiDung`(`maND`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `HocSinh` ADD CONSTRAINT `HocSinh_maLH_fkey` FOREIGN KEY (`maLH`) REFERENCES `LopHoc`(`maLH`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `HocSinh` ADD CONSTRAINT `HocSinh_maPH_fkey` FOREIGN KEY (`maPH`) REFERENCES `PhuHuynh`(`maPH`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `KetQuaHocTap` ADD CONSTRAINT `KetQuaHocTap_maHS_fkey` FOREIGN KEY (`maHS`) REFERENCES `HocSinh`(`maHS`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `DiemDanh` ADD CONSTRAINT `DiemDanh_maHS_fkey` FOREIGN KEY (`maHS`) REFERENCES `HocSinh`(`maHS`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `SucKhoe` ADD CONSTRAINT `SucKhoe_maHS_fkey` FOREIGN KEY (`maHS`) REFERENCES `HocSinh`(`maHS`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `Camera` ADD CONSTRAINT `Camera_maLH_fkey` FOREIGN KEY (`maLH`) REFERENCES `LopHoc`(`maLH`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `ThuChi` ADD CONSTRAINT `ThuChi_maHS_fkey` FOREIGN KEY (`maHS`) REFERENCES `HocSinh`(`maHS`) ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `ThuChi` ADD CONSTRAINT `ThuChi_maNV_fkey` FOREIGN KEY (`maNV`) REFERENCES `NhanVien`(`maNV`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `ThongBao` ADD CONSTRAINT `ThongBao_maND_Gui_fkey` FOREIGN KEY (`maND_Gui`) REFERENCES `NguoiDung`(`maND`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `ThongBao_NguoiNhan` ADD CONSTRAINT `ThongBao_NguoiNhan_maTB_fkey` FOREIGN KEY (`maTB`) REFERENCES `ThongBao`(`maTB`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `ThongBao_NguoiNhan` ADD CONSTRAINT `ThongBao_NguoiNhan_maND_Nhan_fkey` FOREIGN KEY (`maND_Nhan`) REFERENCES `NguoiDung`(`maND`) ON DELETE RESTRICT ON UPDATE CASCADE;

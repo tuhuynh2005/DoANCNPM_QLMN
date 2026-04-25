@@ -1,0 +1,178 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+// ---------------------------------------------------------
+// 1. NHÓM NGƯỜI DÙNG & PHÂN QUYỀN (Admin quản lý)
+// ---------------------------------------------------------
+model NguoiDung {
+  maND         Int      @id @default(autoincrement())
+  tenDangNhap  String   @unique
+  matKhau      String
+  hoTen        String
+  soDienThoai  String?
+  email        String?
+  vaiTro       String   // 'Admin', 'BanGiamHieu', 'GiaoVien', 'TaiVu', 'PhuHuynh'
+  trangThai    Boolean  @default(true)
+
+  nhanVien     NhanVien?
+  phuHuynh     PhuHuynh?
+  thongBaoGui  ThongBao[]
+  thongBaoNhan ThongBao_NguoiNhan[]
+}
+
+// ---------------------------------------------------------
+// 2. NHÓM NHÂN SỰ & LỚP HỌC (BGH quản lý)
+// ---------------------------------------------------------
+model NhanVien {
+  maNV        Int       @id @default(autoincrement())
+  maND        Int       @unique
+  chucVu      String    // Hiệu trưởng, Kế toán, Giáo viên...
+  ngayVaoLam  DateTime  @default(now())
+
+  nguoiDung   NguoiDung @relation(fields: [maND], references: [maND])
+  phanCongs   PhanCong[]
+  thuChis     ThuChi[]
+}
+
+model LopHoc {
+  maLH      Int       @id @default(autoincrement())
+  tenLop    String
+  nienKhoa  String
+  phongHoc  String?
+
+  hocSinhs  HocSinh[]
+  phanCongs PhanCong[]
+  cameras   Camera[]
+}
+
+model PhanCong {
+  maPC       Int      @id @default(autoincrement())
+  maNV       Int
+  maLH       Int
+  vaiTroLop  String   // Chủ nhiệm, Giáo viên bộ môn
+
+  nhanVien   NhanVien @relation(fields: [maNV], references: [maNV])
+  lopHoc     LopHoc   @relation(fields: [maLH], references: [maLH])
+}
+
+// ---------------------------------------------------------
+// 3. NHÓM HỌC SINH & PHỤ HUYNH
+// ---------------------------------------------------------
+model PhuHuynh {
+  maPH       Int       @id @default(autoincrement())
+  maND       Int       @unique
+  diaChi     String?
+  ngheNghiep String?
+
+  nguoiDung  NguoiDung @relation(fields: [maND], references: [maND])
+  hocSinhs   HocSinh[]
+}
+
+model HocSinh {
+  maHS      Int       @id @default(autoincrement())
+  hoTen     String
+  ngaySinh  DateTime
+  gioiTinh  String
+  maLH      Int
+  maPH      Int
+
+  lopHoc    LopHoc    @relation(fields: [maLH], references: [maLH])
+  phuHuynh  PhuHuynh  @relation(fields: [maPH], references: [maPH])
+  
+  diemDanhs DiemDanh[]
+  sucKhoes  SucKhoe[]
+  ketQuas   KetQuaHocTap[]
+  thuChis   ThuChi[]
+}
+
+model KetQuaHocTap {
+  maKQ      Int      @id @default(autoincrement())
+  maHS      Int
+  hocKy     Int
+  namHoc    String
+  nhanXet   String?  @db.Text // Đã sửa từ NVarChar(Max) sang Text cho MySQL
+  nangKhieu String?
+
+  hocSinh   HocSinh  @relation(fields: [maHS], references: [maHS])
+}
+
+// ---------------------------------------------------------
+// 4. NHÓM NGHIỆP VỤ HÀNG NGÀY (Giáo viên quản lý)
+// ---------------------------------------------------------
+model DiemDanh {
+  maDD       Int      @id @default(autoincrement())
+  maHS       Int
+  ngayDD     DateTime @default(now())
+  trangThai  String   // 'CoMat', 'Vang'
+  lyDo       String?
+
+  hocSinh    HocSinh  @relation(fields: [maHS], references: [maHS])
+}
+
+model SucKhoe {
+  maSK            Int      @id @default(autoincrement())
+  maHS            Int
+  ngayKham        DateTime @default(now())
+  chieuCao        Float
+  canNang         Float
+  tinhTrang       String?
+  ghiChuDinhDuong String?
+
+  hocSinh         HocSinh  @relation(fields: [maHS], references: [maHS])
+}
+
+model Camera {
+  maCam     Int      @id @default(autoincrement())
+  tenCam    String
+  maLH      Int
+  duongDan  String   
+
+  lopHoc    LopHoc   @relation(fields: [maLH], references: [maLH])
+}
+
+// ---------------------------------------------------------
+// 5. NHÓM TÀI CHÍNH & THÔNG BÁO (Tài vụ & BGH)
+// ---------------------------------------------------------
+model ThuChi {
+  maTC      Int      @id @default(autoincrement())
+  loaiGD    String   // 'Thu' hoặc 'Chi'
+  tenGD     String   
+  soTien    Decimal  @db.Decimal(18, 2)
+  ngayGD    DateTime @default(now())
+  maHS      Int?     
+  maNV      Int      
+
+  hocSinh   HocSinh? @relation(fields: [maHS], references: [maHS])
+  nhanVien  NhanVien @relation(fields: [maNV], references: [maNV])
+}
+
+model ThongBao {
+  maTB      Int      @id @default(autoincrement())
+  tieuDe    String
+  noiDung   String   @db.Text // Đã sửa sang Text
+  ngayDang  DateTime @default(now())
+  maND_Gui  Int
+
+  nguoiGui  NguoiDung @relation(fields: [maND_Gui], references: [maND])
+  nguoiNhans ThongBao_NguoiNhan[]
+}
+
+model ThongBao_NguoiNhan {
+  maTB       Int
+  maND_Nhan  Int
+  daXem      Boolean @default(false)
+
+  @@id([maTB, maND_Nhan])
+  thongBao   ThongBao  @relation(fields: [maTB], references: [maTB])
+  nguoiDung  NguoiDung @relation(fields: [maND_Nhan], references: [maND])
+}
