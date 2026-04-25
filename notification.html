@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản Lý Thông Báo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 {
+            font-size: 24px;
+        }
+
+        /* Sidebar */
+        .container {
+            display: flex;
+        }
+
+        .sidebar {
+            width: 160px;
+            background-color: white;
+            padding: 20px 0;
+            border-right: 1px solid #ddd;
+        }
+
+        .sidebar ul {
+            list-style: none;
+        }
+
+        .sidebar li {
+            padding: 12px 20px;
+            cursor: pointer;
+            border-left: 3px solid transparent;
+        }
+
+        .sidebar li:hover {
+            background-color: #f0f0f0;
+        }
+
+        .sidebar li.active {
+            border-left-color: #667eea;
+            background-color: #f0f0f0;
+        }
+
+        /* Main Content */
+        .main {
+            flex: 1;
+            padding: 30px;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .header-content h2 {
+            font-size: 28px;
+            color: #333;
+        }
+
+        .btn {
+            background-color: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .btn:hover {
+            background-color: #764ba2;
+        }
+
+        .filters {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .filter-group input {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            width: 300px;
+        }
+
+        .filter-group select {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        /* Notification List */
+        .notification-list {
+            background-color: white;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .notification-header {
+            display: grid;
+            grid-template-columns: 50px 1fr 200px 150px 150px 150px;
+            gap: 15px;
+            padding: 15px 20px;
+            background-color: #f9f9f9;
+            border-bottom: 2px solid #ddd;
+            font-weight: bold;
+            color: #666;
+            font-size: 13px;
+        }
+
+        .notification-item {
+            display: grid;
+            grid-template-columns: 50px 1fr 200px 150px 150px 150px;
+            gap: 15px;
+            padding: 15px 20px;
+            border-bottom: 1px solid #ddd;
+            align-items: center;
+        }
+
+        .notification-item:hover {
+            background-color: #f9f9f9;
+        }
+
+        .checkbox {
+            cursor: pointer;
+        }
+
+        .notification-title {
+            color: #333;
+            font-weight: 500;
+        }
+
+        .notification-desc {
+            color: #999;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        .status {
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .status.sent {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .status.draft {
+            background-color: #fff3e0;
+            color: #f57c00;
+        }
+
+        .status.pending {
+            background-color: #e3f2fd;
+            color: #1565c0;
+        }
+
+        .date {
+            color: #666;
+            font-size: 13px;
+        }
+
+        .action-icon {
+            text-align: center;
+            cursor: pointer;
+            color: #667eea;
+        }
+
+        .action-icon:hover {
+            color: #764ba2;
+        }
+
+        .pagination {
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 5px;
+            padding: 15px;
+        }
+
+        .pagination button {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            background-color: white;
+            cursor: pointer;
+            border-radius: 3px;
+        }
+
+        .pagination button:hover {
+            background-color: #f0f0f0;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #999;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <h1>⭐ Little Start</h1>
+        <div>Huyền Thị C</div>
+    </header>
+
+    <!-- Container -->
+    <div class="container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <ul>
+                <li>Tổng quan</li>
+                <li>QL thu chi</li>
+                <li class="active">Thông báo</li>
+            </ul>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main">
+            <div class="header-content">
+                <h2>Quản Lý Thông Báo</h2>
+                <button class="btn">+ Tạo Thông báo mới</button>
+            </div>
+
+            <div class="filters">
+                <div class="filter-group">
+                    <input type="text" placeholder="Tìm kiếm theo tiêu đề...">
+                </div>
+                <div class="filter-group">
+                    <select>
+                        <option>Trạng thái</option>
+                        <option>Đã gửi</option>
+                        <option>Bản nháp</option>
+                        <option>Nhập</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <select>
+                        <option>Dõi tương</option>
+                        <option>Mới nhất</option>
+                        <option>Cũ nhất</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Notification List -->
+            <div class="notification-list">
+                <div class="notification-header">
+                    <div></div>
+                    <div>TIÊU ĐỀ</div>
+                    <div>NGƯỜI TẠO</div>
+                    <div>NGÀY GỬI</div>
+                    <div>TRẠNG THÁI</div>
+                    <div>HÀNH ĐỘNG</div>
+                </div>
+
+                <div class="notification-item">
+                    <input type="checkbox" class="checkbox">
+                    <div>
+                        <div class="notification-title">Thông báo lịch nghỉ lễ 30/4 - 1/5</div>
+                        <div class="notification-desc">Nhà trường thông báo đến toàn thể giáo viên, học sinh...</div>
+                    </div>
+                    <div>Admin</div>
+                    <div class="date">25/04/2024</div>
+                    <div><span class="status sent">✓ Đã gửi</span></div>
+                    <div class="action-icon">👁️</div>
+                </div>
+
+                <div class="notification-item">
+                    <input type="checkbox" class="checkbox">
+                    <div>
+                        <div class="notification-title">Kế hoạch tổ chức hội thao mua hè</div>
+                        <div class="notification-desc">Đề chào mừng mua he sôi động, nhà trường sẽ tổ chức...</div>
+                    </div>
+                    <div>Cô Mai Anh</div>
+                    <div class="date">01/06/2024</div>
+                    <div><span class="status draft">⭐ Bản lịch</span></div>
+                    <div class="action-icon">👁️</div>
+                </div>
+
+                <div class="notification-item">
+                    <input type="checkbox" class="checkbox">
+                    <div>
+                        <div class="notification-title">Cập nhật về chương trình học ngoài khóa</div>
+                        <div class="notification-desc">Thông tin chi tiết về các cách học bố và hoạt động ngoài...</div>
+                    </div>
+                    <div>Admin</div>
+                    <div class="date">-</div>
+                    <div><span class="status pending">⊙ Nhập</span></div>
+                    <div class="action-icon">👁️</div>
+                </div>
+            </div>
+
+            <div class="pagination">
+                <button>◀</button>
+                <button>1</button>
+                <button style="background-color: #667eea; color: white;">2</button>
+                <button>3</button>
+                <button>▶</button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        Little Start - Thứ 2, ngày 16 tháng 3 năm 2026
+    </footer>
+</body>
+</html>
